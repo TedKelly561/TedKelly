@@ -6,7 +6,7 @@
 //   CF_ANALYTICS_TOKEN  the Cloudflare Web Analytics token for tedkelly.dev (no cookies,
 //                       no personal data). When set, the beacon loads on every page.
 (function () {
-  var BOOKING_URL = '';
+  var BOOKING_URL = 'https://calendar.app.google/oqFdtgzEegMQSeL79';
   var CF_ANALYTICS_TOKEN = '';
 
   // ---------- Phone menu ----------
