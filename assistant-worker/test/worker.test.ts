@@ -324,7 +324,7 @@ describe("rate limiting", () => {
 describe("system prompt", () => {
   it("contains the site content and the rules", () => {
     expect(SYSTEM_PROMPT).toContain("Ted's assistant");
-    expect(SYSTEM_PROMPT).toContain("Fixed price, quoted after a free call");
+    expect(SYSTEM_PROMPT).toContain("Fixed price, credited toward your first build");
     expect(SYSTEM_PROMPT).toContain("https://tedkelly.dev/projects/work-order-intake/");
     expect(SYSTEM_PROMPT).toContain("Shadow mode first");
     expect(SYSTEM_PROMPT).toContain("about $60 a month");
