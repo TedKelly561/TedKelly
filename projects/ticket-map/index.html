@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ticket Map · Ted Kelly</title>
+<meta name="description" content="A dispatch map for a field-service team: every open ticket across the US, colored by how long the customer has waited since their parts arrived, with a by-tech view and blinking pins for tickets that still need a technician.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://tedkelly.dev/projects/ticket-map/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ted Kelly · Business System Solutions">
+<meta property="og:title" content="Ticket Map · Ted Kelly">
+<meta property="og:description" content="A dispatch map for a field-service team: every open ticket across the US, colored by how long the customer has waited since their parts arrived, with a by-tech view and blinking pins for tickets that still need a technician.">
+<meta property="og:url" content="https://tedkelly.dev/projects/ticket-map/">
+<meta property="og:image" content="https://tedkelly.dev/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ted Kelly · Business System Solutions. Business systems and AI automation for service businesses.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: dispatch console. Full-bleed map on the left, a narrow status rail on the right; rail drops under the map on phones. */
+:root{
+  color-scheme: dark;
+  --bg:#0b0f14; --panel:#121820; --panel2:#18202a; --line:#243040; --land:#16202b; --land-edge:#2b3a4c;
+  --fg:#e6edf3; --muted:#8a99ab; --dim:#7f8da0; --accent:#5ec8ff;
+  --w0:#33d17a; --w1:#a6d94a; --w2:#f5c84b; --w3:#f78c40; --w4:#ef4b4b; --wait:#6b7684;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%;min-height:560px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:15px;font-weight:600;margin:0;letter-spacing:.02em;white-space:nowrap}
+h1 span{color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:6px 12px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--fg);box-shadow:inset 0 -2px 0 var(--accent)}
+.seg button:focus-visible,.chip:focus-visible,.row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted);cursor:pointer}
+.chip[aria-pressed="true"]{color:var(--fg);border-color:var(--accent)}
+.fresh{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.fresh b{font-weight:500;color:var(--fg)}
+.main{display:grid;grid-template-columns:1fr 340px;min-height:0}
+.mapwrap{position:relative;min-width:0;min-height:0;overflow:hidden}
+svg#map{width:100%;height:100%;display:block;cursor:grab}
+svg#map:active{cursor:grabbing}
+.state{fill:var(--land);stroke:var(--land-edge);stroke-width:.6;vector-effect:non-scaling-stroke}
+.pin{cursor:pointer}
+.pin circle.dot{stroke:#0b0f14;stroke-width:1.4}
+.pin.waiting circle.dot{fill:var(--wait)}
+.pin.dimmed{opacity:.12}
+.pin .ring{fill:none;stroke:#fff;stroke-width:1.6;opacity:0}
+.pin.unassigned .ring{opacity:.95}
+.pin.unassigned{animation:blink 2.4s ease-in-out infinite}
+.pin.sel .ring{opacity:1;stroke:var(--accent);stroke-width:2.4}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pin.unassigned{animation:none}}
+.legend{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:12px;background:rgba(18,24,32,.92);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;display:grid;gap:5px;max-width:calc(100% - 24px)}
+.legend .scale{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.legend .sw{display:inline-flex;align-items:center;gap:4px;margin-right:8px;color:var(--muted);font-family:var(--mono)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #0b0f14}
+.legend i.ring{background:transparent;border:1.6px solid #fff}
+.zoombtns{position:absolute;right:12px;top:12px;display:grid;gap:4px}
+.zoombtns button{width:32px;height:32px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:16px}
+.tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:12.5px;line-height:1.45;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:5}
+.tip .nm{font-weight:600;font-size:13.5px}
+.tip .k{color:var(--muted)}
+.tip .mono{font-family:var(--mono);font-size:12px}
+.tip .hint{color:var(--dim);margin-top:4px;font-size:11.5px}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;min-width:0;padding-block:12px;padding-left:14px;padding-right:max(14px,env(safe-area-inset-right,0px));display:grid;align-content:start;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.stat .n{font-family:var(--mono);font-size:20px;font-variant-numeric:tabular-nums}
+.stat .l{font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+.stat.hot .n{color:var(--w4)} .stat.blink .n{color:#fff}
+h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px;font-weight:600}
+.list{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:start;padding:6px 8px;border-radius:6px;background:transparent;border:1px solid transparent;text-align:left;cursor:pointer;width:100%;min-width:0}
+.row:hover{background:var(--panel2);border-color:var(--line)}
+.row[aria-pressed="true"]{border-color:var(--accent);background:var(--panel2)}
+.row .sw{width:10px;height:10px;border-radius:50%;margin-top:4px}
+.row .t{min-width:0;overflow-wrap:anywhere}
+.row .t small{display:block;color:var(--muted);font-size:11.5px}
+.row .v{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.sugg{font-size:11.5px;color:var(--muted);margin-top:2px}
+.sugg b{color:var(--fg);font-weight:500}
+.empty{color:var(--dim);font-size:12.5px;padding:4px 8px}
+.banner{background:#2a1d10;border:1px solid #6b4a1f;color:#f5d7a6;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45}
+.banner[data-tone="info"]{background:#0f2230;border-color:#1f4f6b;color:#bfe3f7}
+.banner button{margin-top:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px;pointer-events:none}
+.loading[hidden]{display:none}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.5}
+.card a{display:inline-block;margin-top:8px;color:#0b0f14;background:var(--accent);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600}
+@media (max-width:820px){
+  .app{height:auto}
+  .main{grid-template-columns:1fr}
+  .mapwrap{height:62vh;min-height:360px}
+  aside{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .fresh{margin-left:0}
+}
+/* Site demo bar (same as the other tedkelly.dev demos) */
+body{display:flex;flex-direction:column}
+.app{flex:1;height:auto}
+.demo-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:#000;color:#e6ece8;font-size:12.5px;border-bottom:1px solid var(--line)}
+.demo-bar a{color:inherit;text-decoration:none;font-weight:600}
+.demo-bar a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.demo-bar .pill{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14)}
+.demo-bar .spacer{flex:1}
+</style>
+</head>
+<body>
+<nav class="demo-bar" aria-label="Demo"><a href="/">← Ted Kelly</a><span class="pill">DEMO</span><span>Fictional company &amp; data</span><span class="spacer"></span><a href="https://github.com/TedKelly561/TedKelly/tree/main/projects/ticket-map">View code</a></nav>
+<div class="app">
+  <header>
+    <h1>Field Service <span>Ticket Map</span></h1>
+    <div class="seg" role="group" aria-label="Map mode">
+      <button id="m-parts" aria-pressed="true">Parts wait</button>
+      <button id="m-tech" aria-pressed="false">By tech</button>
+    </div>
+    <div class="chips" id="vendors" role="group" aria-label="Vendor filter"></div>
+    <div class="fresh" id="fresh">Demo</div>
+  </header>
+  <main class="main">
+    <div class="mapwrap" id="mapwrap">
+      <svg id="map" role="img" aria-label="Map of open tickets"><g id="zoomg"><g id="states"></g></g><g id="pins"></g></svg>
+      <div class="loading" id="loading">Loading open tickets…</div>
+      <div class="zoombtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset view">⟲</button></div>
+      <div class="legend" id="legend"></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <aside id="side">
+      <div id="banner"></div>
+      <div class="stats" id="stats"></div>
+      <div id="selcard"></div>
+      <section><h2>Needs assigning</h2><div class="list" id="unassigned"></div></section>
+      <section><h2 id="list2h">Longest waits since parts arrived</h2><div class="list" id="list2"></div></section>
+      <section><h2>Not on the map</h2><div class="list" id="offmap"></div></section>
+    </aside>
+  </main>
+</div>
+
+<script src="vendor/d3.v7.9.0.min.js"></script>
+<script src="vendor/topojson-client.3.1.0.min.js"></script>
+<script src="demo-data.js"></script>
+<script src="app.js"></script>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
