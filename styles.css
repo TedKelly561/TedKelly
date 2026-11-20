@@ -295,3 +295,12 @@ a.module-calc:hover { border-color: #ff8a1f; }
 .package.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 28px rgba(34,211,238,.18); }
 .tier-tag { position: absolute; top: -11px; left: 22px; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
 .tier-note { margin-top: 18px; color: var(--ink-soft); }
+
+/* Featured project (homepage "More things I've built") */
+.proj-feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: center; margin-bottom: 22px; text-decoration: none; color: inherit; transition: border-color .15s ease, transform .15s ease; }
+.proj-feature:hover { border-color: var(--accent); transform: translateY(-2px); }
+.proj-feature h3 { font-size: 1.6rem; margin: 4px 0 10px; }
+.proj-feature p { color: var(--ink-soft); }
+.proj-feature .pf-note { margin-top: 10px; font-size: .92rem; }
+.proj-feature img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); display: block; }
+@media (max-width: 900px) { .proj-feature { grid-template-columns: 1fr; } .proj-feature img { order: -1; } }
