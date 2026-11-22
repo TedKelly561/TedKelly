@@ -85,5 +85,15 @@
     }
     return out;
   }
-  window.TICKETMAP_DEMO = { tickets };
+  // Invented technician home bases: in the suburbs of the first metro each tech covers.
+  function techs() {
+    const r = rng(1121);
+    return TECHS.map(t => {
+      const c = CITIES.find(x => x[0] === t[1][0]);
+      const ang = r() * Math.PI * 2, dist = 0.55 + r() * 0.35;   // degrees out from the city center (suburbs)
+      return { name: t[0], email: t[0].toLowerCase().replace(/[^a-z]/g, ""), base: c[0] + ", " + c[1],
+        ll: [c[2] + Math.sin(ang) * dist, c[3] + Math.cos(ang) * dist * 1.3] };
+    });
+  }
+  window.TICKETMAP_DEMO = { tickets, techs };
 })();
