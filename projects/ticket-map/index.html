@@ -59,6 +59,10 @@ svg#map:active{cursor:grabbing}
 .pin.unassigned .ring{opacity:.95}
 .pin.unassigned{animation:blink 2.4s ease-in-out infinite}
 .pin.sel .ring{opacity:1;stroke:var(--accent);stroke-width:2.4}
+.tech{cursor:default}
+.tech path{fill:#9aa6b2;stroke:#0b0f14;stroke-width:1.2}
+.tech.dimmed{opacity:.15}
+.legend i.dia{border-radius:1px;background:#9aa6b2;transform:rotate(45deg) scale(.82)}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.pin.unassigned{animation:none}}
 .legend{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:12px;background:rgba(18,24,32,.92);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;display:grid;gap:5px;max-width:calc(100% - 24px)}
@@ -129,7 +133,7 @@ body{display:flex;flex-direction:column}
   </header>
   <main class="main">
     <div class="mapwrap" id="mapwrap">
-      <svg id="map" role="img" aria-label="Map of open tickets"><g id="zoomg"><g id="states"></g></g><g id="pins"></g></svg>
+      <svg id="map" role="img" aria-label="Map of open tickets"><g id="zoomg"><g id="states"></g></g><g id="pins"></g><g id="techs"></g></svg>
       <div class="loading" id="loading">Loading open tickets…</div>
       <div class="zoombtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset view">⟲</button></div>
       <div class="legend" id="legend"></div>

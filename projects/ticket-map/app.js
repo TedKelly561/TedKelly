@@ -128,7 +128,8 @@ function partsLine(t){
 }
 
 /* ---------- Map ---------- */
-const svg = d3.select("#map"), gZoom = d3.select("#zoomg"), gPins = d3.select("#pins");
+const svg = d3.select("#map"), gZoom = d3.select("#zoomg"), gPins = d3.select("#pins"), gTechs = d3.select("#techs");
+let techData = [];
 let projection = null, statesFeat = null, curT = d3.zoomIdentity, W = 0, H = 0;
 const zoom = d3.zoom().scaleExtent([1, 40]).on("zoom", ev => { curT = ev.transform; gZoom.attr("transform", curT); placePins(); });
 svg.call(zoom).on("dblclick.zoom", null);
@@ -177,9 +178,32 @@ function renderPins(){
     .on("focus", (ev, d) => showTip(ev, d.t, true)).on("blur", hideTip)
     .on("click", (ev, d) => { if (DEMO || (matchMedia("(pointer:coarse)").matches && S.sel !== d.t.id)) { ev.preventDefault(); select(d.t.id); } });
   all.select("circle.dot").attr("fill", d => pinColor(d.t));
+  renderTechs();
   placePins();
 }
+// Technician home bases: small gray diamonds, about the size of a ticket pin, drawn on top of the pins.
+function renderTechs(){
+  const list = (window.TICKETMAP_DEMO && window.TICKETMAP_DEMO.techs) ? window.TICKETMAP_DEMO.techs() : [];
+  techData = list.map(x => ({ x, p: projection([x.ll[1], x.ll[0]]) })).filter(d => d.p);
+  const sel = gTechs.selectAll("g.tech").data(techData, d => d.x.email);
+  sel.exit().remove();
+  const enter = sel.enter().append("g").attr("class", "tech").attr("role", "img").attr("tabindex", 0);
+  enter.append("path").attr("d", "M0,-7L7,0L0,7L-7,0Z");
+  enter.merge(sel)
+    .attr("aria-label", d => "Technician " + d.x.name + ", based near " + d.x.base)
+    .classed("dimmed", d => S.mode === "tech" && S.techFilter && d.x.email !== S.techFilter)
+    .on("mousemove", (ev, d) => showTechTip(ev, d.x)).on("mouseleave", hideTip)
+    .on("focus", (ev, d) => showTechTip(ev, d.x, true)).on("blur", hideTip);
+}
+function techTipHTML(x){
+  const mine = S.tickets.filter(t => !t.unassigned && t.techEmail === x.email);
+  const ready = mine.filter(t => t.parts.kind !== "waiting").length;
+  return '<div class="nm">' + esc(x.name) + '</div><div><span class="k">Based near</span> ' + esc(x.base) + '</div>' +
+    '<div><span class="k">Open tickets</span> ' + mine.length + ' <span class="k">(' + ready + ' ready to visit)</span></div>' +
+    '<div class="hint">Made-up demo technician</div>';
+}
 function placePins(){
+  gTechs.selectAll("g.tech").attr("transform", d => { const q = curT.apply(d.p); return "translate(" + q[0] + "," + q[1] + ")"; });
   gPins.selectAll("a.pin").attr("transform", d => { const q = curT.apply(d.p); return "translate(" + (q[0] + d.off[0]) + "," + (q[1] + d.off[1]) + ")"; });
 }
 
@@ -206,6 +230,16 @@ function showTip(ev, t, fromFocus){
   const tw = tip.offsetWidth, th = tip.offsetHeight;
   tip.style.left = Math.min(Math.max(8, x + 14), r.width - tw - 8) + "px";
   tip.style.top = Math.min(Math.max(8, y + 14), r.height - th - 8) + "px";
+}
+function showTechTip(ev, x, fromFocus){
+  tip.innerHTML = techTipHTML(x); tip.hidden = false;
+  const r = document.getElementById("mapwrap").getBoundingClientRect();
+  let px, py;
+  if (fromFocus) { const d = techData.find(e => e.x === x); const q = d ? curT.apply(d.p) : [W/2, H/2]; px = q[0]; py = q[1]; }
+  else { px = ev.clientX - r.left; py = ev.clientY - r.top; }
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = Math.min(Math.max(8, px + 14), r.width - tw - 8) + "px";
+  tip.style.top = Math.min(Math.max(8, py + 14), r.height - th - 8) + "px";
 }
 function hideTip(){ tip.hidden = true; }
 function select(id){
@@ -260,10 +294,10 @@ function renderLegend(){
   const L = document.getElementById("legend");
   if (S.mode === "parts") {
     L.innerHTML = '<div class="scale">' + WAIT_COLORS.map((c, i) => '<span class="sw"><i style="background:var(' + c + ')"></i>' + WAIT_LABELS[i] + '</span>').join("") + '</div>' +
-      '<div class="scale"><span class="sw"><i style="background:var(--wait)"></i>waiting on parts</span><span class="sw"><i class="ring"></i>needs assigning</span></div>' +
+      '<div class="scale"><span class="sw"><i style="background:var(--wait)"></i>waiting on parts</span><span class="sw"><i class="ring"></i>needs assigning</span><span class="sw"><i class="dia"></i>technician</span></div>' +
       '<div style="color:var(--dim)">Days since parts arrived (or since the ticket opened when no parts are needed)</div>';
   } else {
-    L.innerHTML = '<div class="scale"><span class="sw"><i style="background:#fff"></i>needs assigning</span><span class="sw">Each color is one tech. Tap a tech in the list to isolate them.</span></div>';
+    L.innerHTML = '<div class="scale"><span class="sw"><i style="background:#fff"></i>needs assigning</span><span class="sw"><i class="dia"></i>technician</span><span class="sw">Each color is one tech. Tap a tech in the list to isolate them.</span></div>';
   }
 }
 function renderVendors(){
