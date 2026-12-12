@@ -74,3 +74,16 @@ th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color:
 
 /* Footer note */
 .demo-foot { max-width: 1200px; margin: 0 auto; padding: 16px; color: var(--ink-soft); font-size: .82rem; border-top: 1px solid var(--line); }
+
+/* Pack call to action */
+.demo-bar .bar-buy { background: var(--accent); color: var(--accent-ink); padding: 3px 10px; border-radius: 999px; }
+.pack-cta { max-width: 1168px; margin: 8px auto 32px; padding: 22px; display: flex; gap: 24px; align-items: center; justify-content: space-between; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: var(--radius); }
+.pack-cta h2 { font-size: 1.35rem; margin: 2px 0 6px; }
+.pack-cta p { color: var(--ink-soft); max-width: 70ch; }
+.pack-cta .pack-cta-eyebrow { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.pack-cta-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; flex: none; }
+.pack-cta-actions .btn { justify-content: center; }
+.pack-cta-alt { font-size: .85rem; text-align: center; }
+@media (max-width: 1200px) { .pack-cta { margin-left: 16px; margin-right: 16px; } }
+@media (max-width: 760px) { .pack-cta { flex-direction: column; align-items: flex-start; } .pack-cta-actions { width: 100%; } }
+@media (max-width: 520px) { .demo-bar .bar-buy { order: 10; } }
