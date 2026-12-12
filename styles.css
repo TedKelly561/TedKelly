@@ -318,3 +318,10 @@ a.module-calc:hover { border-color: #ff8a1f; }
 .pack-note { margin-top: 18px; color: var(--ink-soft); }
 .pack-note a { color: var(--accent); }
 @media (max-width: 900px) { .pack-bundle { flex-direction: column; align-items: flex-start; } .pack-bundle .btn { align-self: flex-start; } }
+
+.pack-demo { font-size: .88rem; color: var(--accent); margin-top: 4px; }
+.pack-compare-h { margin-top: 36px; font-size: 1.25rem; }
+.pack-compare-lead { color: var(--ink-soft); margin-top: 6px; }
+.table-scroll { overflow-x: auto; }
+.pack-compare th[scope="row"] { font-size: .95rem; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 500; }
+.pack-compare td:last-child { color: var(--accent); }
