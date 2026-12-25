@@ -31,6 +31,15 @@
     window.addEventListener('resize', function () { if (window.innerWidth > 640) setOpen(false); });
   }
 
+  // ---------- Logo intro ----------
+  // Plays once, silently, and rests on its last frame. Visitors who ask for less motion,
+  // and browsers that block autoplay, keep the still poster.
+  var intro = document.querySelector('video[data-intro]');
+  if (intro && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var playing = intro.play();
+    if (playing) playing.catch(function () {});
+  }
+
   // ---------- Booking ----------
   if (BOOKING_URL) {
     document.querySelectorAll('a[data-book]').forEach(function (a) {

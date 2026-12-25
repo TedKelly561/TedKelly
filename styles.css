@@ -325,3 +325,10 @@ a.module-calc:hover { border-color: #ff8a1f; }
 .table-scroll { overflow-x: auto; }
 .pack-compare th[scope="row"] { font-size: .95rem; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 500; }
 .pack-compare td:last-child { color: var(--accent); }
+
+/* Logo intro video: soften every edge so the sun flare and the globe fade into the page */
+video.hero-logo {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 72%, transparent), linear-gradient(to right, transparent, #000 6%, #000 98%, transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 72%, transparent), linear-gradient(to right, transparent, #000 6%, #000 98%, transparent);
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect; }
